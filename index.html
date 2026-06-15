@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zerian — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05070f;--bg2:#090c18;--bg3:#0e1222;--surface:#111526;--surface2:#161b30;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);--border3:rgba(255,255,255,0.18);
+  --text:#dde2f0;--muted:#6b7494;--muted2:#4a5070;
+  --blue:#4f8ef7;--purple:#7c5cf4;--teal:#00d4aa;--gold:#f5c518;--red:#f75454;--orange:#f5821f;
+  --glow-blue:rgba(79,142,247,0.2);--glow-purple:rgba(124,92,244,0.15);--glow-red:rgba(247,84,84,0.2);
+  --sidebar:220px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+code,pre,.mono{font-family:'JetBrains Mono',monospace}
+
+/* ── LOGIN SCREEN ── */
+#login-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.login-card{
+  background:var(--surface);border:1px solid var(--border2);border-radius:24px;
+  padding:48px 44px;width:100%;max-width:420px;position:relative;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.6);
+}
+.login-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--blue),var(--purple),var(--teal));
+}
+.login-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:32px}
+.login-logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:900;color:#fff;box-shadow:0 6px 20px var(--glow-blue)}
+.login-logo-text{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:#fff}
+.login-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:#fff;text-align:center;margin-bottom:6px}
+.login-sub{font-size:.83rem;color:var(--muted);text-align:center;margin-bottom:30px}
+.login-label{display:block;font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.login-input{
+  width:100%;padding:13px 16px;background:var(--bg3);
+  border:1px solid var(--border2);border-radius:10px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;margin-bottom:20px;
+}
+.login-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,142,247,.12)}
+.login-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--blue),var(--purple));
+  border:none;border-radius:10px;color:#fff;font-family:'DM Sans',sans-serif;
+  font-size:.92rem;font-weight:600;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 20px var(--glow-blue);
+}
+.login-btn:hover{transform:translateY(-1px);box-shadow:0 8px 28px var(--glow-blue)}
+.login-err{
+  background:rgba(247,84,84,.1);border:1px solid rgba(247,84,84,.25);
+  border-radius:8px;padding:10px 14px;font-size:.8rem;color:var(--red);
+  margin-bottom:16px;display:none;text-align:center;
+}
+.login-err.show{display:block}
+.login-warn{font-size:.72rem;color:var(--muted2);text-align:center;margin-top:18px}
+.login-warn span{color:var(--red)}
+
+/* ── ADMIN LAYOUT ── */
+#admin-layout{display:none;min-height:100vh}
+#admin-layout.active{display:flex}
+
+/* Sidebar */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;
+  overflow-y:auto;z-index:50;
+}
+.sidebar-head{
+  padding:20px 18px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.s-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:900;color:#fff;flex-shrink:0}
+.s-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#fff}
+.s-sub{font-size:.65rem;color:var(--muted)}
+.sidebar-section{padding:16px 12px 4px;font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
+.sidebar-nav{list-style:none;padding:0 8px;margin-bottom:8px}
+.sidebar-nav a{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;
+  color:var(--muted);text-decoration:none;border-radius:8px;
+  font-size:.82rem;font-weight:500;transition:all .15s;cursor:pointer;
+  border:1px solid transparent;
+}
+.sidebar-nav a:hover{color:var(--text);background:rgba(255,255,255,0.04)}
+.sidebar-nav a.active{color:#fff;background:rgba(79,142,247,.1);border-color:rgba(79,142,247,.2)}
+.sidebar-nav a .s-icon{width:18px;text-align:center;font-size:.9rem;flex-shrink:0}
+.sidebar-nav a .s-badge{margin-left:auto;padding:1px 6px;border-radius:4px;font-size:.6rem;font-weight:700;background:rgba(247,84,84,.15);color:var(--red)}
+.sidebar-footer{margin-top:auto;padding:14px 10px;border-top:1px solid var(--border)}
+.sidebar-footer .status{display:flex;align-items:center;gap:8px;padding:10px;background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.12);border-radius:8px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:pulse 2s infinite;flex-shrink:0}
+.status-info{flex:1;min-width:0}
+.status-name{font-size:.77rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-label{font-size:.65rem;color:var(--teal)}
+.logout-btn{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:rgba(247,84,84,.3);color:var(--red);background:rgba(247,84,84,.05)}
+
+/* Main content */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* Top bar */
+.topbar{
+  height:58px;background:rgba(9,12,24,.8);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 28px;gap:16px;
+  position:sticky;top:0;z-index:40;
+}
+.topbar-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:#fff}
+.topbar-breadcrumb{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted)}
+.topbar-breadcrumb .sep{opacity:.4}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.topbar-badge{padding:4px 10px;border-radius:6px;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:rgba(247,84,84,.1);color:var(--red);border:1px solid rgba(247,84,84,.2)}
+.topbar-admin{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.admin-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+
+/* Page sections */
+.page{display:none;padding:28px;max-width:1200px}
+.page.active{display:block}
+
+.page-header{margin-bottom:28px}
+.page-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:4px}
+.page-desc{font-size:.83rem;color:var(--muted)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:18px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.card-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.ci-b{background:rgba(79,142,247,.1)} .ci-p{background:rgba(124,92,244,.1)} .ci-t{background:rgba(0,212,170,.1)} .ci-g{background:rgba(245,197,24,.1)} .ci-r{background:rgba(247,84,84,.1)} .ci-o{background:rgba(245,130,31,.1)}
+.card-title{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;color:#fff}
+.card-desc{font-size:.75rem;color:var(--muted);margin-left:auto}
+.card-body{padding:20px}
+
+/* Stat grid */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-card.s-blue::after{background:linear-gradient(90deg,var(--blue),transparent)}
+.stat-card.s-purple::after{background:linear-gradient(90deg,var(--purple),transparent)}
+.stat-card.s-teal::after{background:linear-gradient(90deg,var(--teal),transparent)}
+.stat-card.s-red::after{background:linear-gradient(90deg,var(--red),transparent)}
+.stat-label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.stat-val{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:#fff}
+.stat-sub{font-size:.72rem;color:var(--muted);margin-top:3px}
+
+/* Form elements */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.tri{grid-template-columns:1fr 1fr 1fr}
+.form-row.single{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.form-input,.form-select,.form-textarea{
+  padding:10px 13px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.85rem;outline:none;transition:border-color .2s,box-shadow .2s;width:100%;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{
+  border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,142,247,.1)
+}
+.form-select{cursor:pointer}
+.form-select option{background:var(--bg3)}
+.form-textarea{resize:vertical;min-height:80px}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted2)}
+.form-hint{font-size:.7rem;color:var(--muted2)}
+
+/* Buttons */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.abtn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:9px;
+  font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;
+  border:none;transition:all .18s;text-decoration:none;
+}
+.abtn-primary{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:0 4px 16px var(--glow-blue)}
+.abtn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 22px var(--glow-blue)}
+.abtn-teal{background:rgba(0,212,170,.12);color:var(--teal);border:1px solid rgba(0,212,170,.2)}
+.abtn-teal:hover{background:rgba(0,212,170,.2)}
+.abtn-red{background:rgba(247,84,84,.1);color:var(--red);border:1px solid rgba(247,84,84,.2)}
+.abtn-red:hover{background:rgba(247,84,84,.18)}
+.abtn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border2)}
+.abtn-ghost:hover{color:var(--text);border-color:var(--border3)}
+.abtn-gold{background:rgba(245,197,24,.1);color:var(--gold);border:1px solid rgba(245,197,24,.2)}
+.abtn-gold:hover{background:rgba(245,197,24,.2)}
+.abtn-orange{background:rgba(245,130,31,.1);color:var(--orange);border:1px solid rgba(245,130,31,.2)}
+.abtn-orange:hover{background:rgba(245,130,31,.2)}
+
+/* Command cards in quick-actions */
+.cmd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cmd-card{
+  background:var(--bg3);border:1px solid var(--border);border-radius:12px;
+  padding:16px;transition:border-color .2s,transform .15s;cursor:default;
+}
+.cmd-card:hover{border-color:rgba(79,142,247,.25);transform:translateY(-1px)}
+.cmd-card-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cmd-card-icon{font-size:1rem}
+.cmd-card-name{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--blue)}
+.cmd-card-tier{margin-left:auto;font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em}
+.tier-free{background:rgba(0,212,170,.08);color:var(--teal)}
+.tier-basic{background:rgba(79,142,247,.08);color:var(--blue)}
+.tier-admin{background:rgba(247,84,84,.08);color:var(--red)}
+.cmd-card-desc{font-size:.75rem;color:var(--muted);line-height:1.55}
+
+/* Toast notification */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9998;display:flex;flex-direction:column;gap:8px}
+.toast{
+  padding:12px 18px;border-radius:10px;font-size:.8rem;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);border-left:3px solid;
+  animation:toast-in .3s ease;max-width:340px;background:var(--surface2);
+  display:flex;align-items:center;gap:10px;
+}
+.toast.success{border-color:var(--teal);color:var(--teal)}
+.toast.error{border-color:var(--red);color:var(--red)}
+.toast.info{border-color:var(--blue);color:var(--blue)}
+.toast.warning{border-color:var(--gold);color:var(--gold)}
+@keyframes toast-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{padding:10px 14px;text-align:left;font-size:.67rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.data-table td{padding:12px 14px;font-size:.8rem;color:var(--text);border-bottom:1px solid rgba(255,255,255,.03)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+.pill{padding:2px 8px;border-radius:5px;font-size:.68rem;font-weight:700}
+.pill-teal{background:rgba(0,212,170,.1);color:var(--teal)}
+.pill-red{background:rgba(247,84,84,.1);color:var(--red)}
+.pill-blue{background:rgba(79,142,247,.1);color:var(--blue)}
+.pill-gold{background:rgba(245,197,24,.1);color:var(--gold)}
+.pill-muted{background:rgba(255,255,255,.06);color:var(--muted)}
+
+/* Toggle */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info .toggle-name{font-size:.85rem;font-weight:500;color:var(--text)}
+.toggle-info .toggle-desc{font-size:.75rem;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--border2);border-radius:22px;cursor:pointer;transition:background .2s,border-color .2s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:transform .2s,background .2s}
+.toggle input:checked+.toggle-slider{background:rgba(0,212,170,.18);border-color:rgba(0,212,170,.4)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(18px);background:var(--teal)}
+
+/* Log console */
+.log-console{
+  background:var(--bg);border:1px solid var(--border);border-radius:10px;
+  padding:16px;font-family:'JetBrains Mono',monospace;font-size:.73rem;
+  line-height:1.9;color:var(--muted);height:240px;overflow-y:auto;
+}
+.log-console .l-time{color:var(--muted2)}
+.log-console .l-ok{color:var(--teal)}
+.log-console .l-warn{color:var(--gold)}
+.log-console .l-err{color:var(--red)}
+.log-console .l-info{color:var(--blue)}
+.log-console .l-cmd{color:var(--purple)}
+
+/* Misc */
+.divider-line{height:1px;background:var(--border);margin:20px 0}
+.tag{display:inline-block;padding:3px 8px;border-radius:5px;font-size:.67rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tag-new{background:rgba(0,212,170,.1);color:var(--teal)}
+.tag-danger{background:rgba(247,84,84,.1);color:var(--red)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:.83rem}
+.empty-icon{font-size:2.2rem;margin-bottom:10px;opacity:.5}
+.col-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0}.stat-grid{grid-template-columns:1fr 1fr}.col-2,.col-3{grid-template-columns:1fr}}
+@media(max-width:580px){.stat-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.form-row.tri{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-mark">Z</div>
+      <span class="login-logo-text">Zerian</span>
+    </div>
+    <div class="login-title">Admin Panel</div>
+    <div class="login-sub">Restricted access — authorised personnel only</div>
+    <div class="login-err" id="login-err">❌ Incorrect password. Access denied.</div>
+    <label class="login-label" for="pw-input">Access Password</label>
+    <input class="login-input" type="password" id="pw-input" placeholder="Enter admin password..." autocomplete="off">
+    <button class="login-btn" onclick="doLogin()">Access Admin Panel →</button>
+    <div class="login-warn">⚠ Unauthorised access is <span>strictly prohibited</span> and may result in permanent ban.</div>
+  </div>
+</div>
+
+<!-- ── ADMIN LAYOUT ── -->
+<div id="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="s-logo">Z</div>
+      <div>
+        <div class="s-title">Zerian</div>
+        <div class="s-sub">Admin Panel</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">Overview</div>
+    <ul class="sidebar-nav">
+      <li><a onclick="showPage('dashboard')" class="active"><span class="s-icon">📊</span> Dashboard</a></li>
+      <li><a onclick="showPage('bot-status')"><span class="s-icon">🤖</span> Bot Status</a></li>
+    </ul>
+
+    <div class="sidebar-section">Bot Control</div>
+    <ul class="sidebar-nav">
+      <li><a onclick="showPage('moderation')"><span class="s-icon">🔨</span> Moderation</a></li>
+      <li><a onclick="showPage('tickets')"><span class="s-icon">🎫</span> Tickets</a></li>
+      <li><a onclick="showPage('security')"><span class="s-icon">🛡️</span> Security</a></li>
+      <li><a onclick="showPage('leveling')"><span class="s-icon">⭐</span> Leveling</a></li>
+      <li><a onclick="showPage('staff')"><span class="s-icon">👥</span> Staff System</a></li>
+    </ul>
+
+    <div class="sidebar-section">Server Tools</div>
+    <ul class="sidebar-nav">
+      <li><a onclick="showPage('announcements')"><span class="s-icon">📢</span> Announcements</a></li>
+      <li><a onclick="showPage('giveaways')"><span class="s-icon">🎉</span> Giveaways</a></li>
+      <li><a onclick="showPage('autoroles')"><span class="s-icon">🎭</span> Auto Roles</a></li>
+      <li><a onclick="showPage('tags')"><span class="s-icon">🏷️</span> Tags</a></li>
+      <li><a onclick="showPage('blacklist')"><span class="s-icon">🚫</span> Blacklist</a></li>
+    </ul>
+
+    <div class="sidebar-section">System</div>
+    <ul class="sidebar-nav">
+      <li><a onclick="showPage('settings')"><span class="s-icon">⚙️</span> Bot Settings</a></li>
+      <li><a onclick="showPage('logs')"><span class="s-icon">📋</span> Command Logs</a></li>
+      <li><a onclick="showPage('commands')"><span class="s-icon">💻</span> All Commands</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="status">
+        <div class="status-dot"></div>
+        <div class="status-info">
+          <div class="status-name">Zerian#Bot</div>
+          <div class="status-label">Online • Operational</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-breadcrumb"><span>Zerian</span><span class="sep">/</span><span id="topbar-crumb">Overview</span></div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-badge">🔒 Admin Access</div>
+        <div class="topbar-admin"><div class="admin-av">A</div><span>Admin</span></div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Overview Dashboard</div>
+        <div class="page-desc">Real-time snapshot of your bot and servers.</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card s-blue">
+          <div class="stat-label">🤖 Bot Status</div>
+          <div class="stat-val" style="font-size:1.1rem;color:var(--teal)">● Online</div>
+          <div class="stat-sub">24/7 uptime</div>
+        </div>
+        <div class="stat-card s-purple">
+          <div class="stat-label">📡 Servers</div>
+          <div class="stat-val">1</div>
+          <div class="stat-sub">Active guilds</div>
+        </div>
+        <div class="stat-card s-teal">
+          <div class="stat-label">👤 Total Users</div>
+          <div class="stat-val">1,186</div>
+          <div class="stat-sub">Across all servers</div>
+        </div>
+        <div class="stat-card s-red">
+          <div class="stat-label">🎫 Open Tickets</div>
+          <div class="stat-val">—</div>
+          <div class="stat-sub">Connect bot to fetch</div>
+        </div>
+      </div>
+
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon ci-b">⚡</div>
+            <div class="card-title">Quick Actions</div>
+          </div>
+          <div class="card-body">
+            <div class="btn-row" style="flex-direction:column;gap:8px">
+              <button class="abtn abtn-red" style="justify-content:center" onclick="quickAction('panic','🚨 Trigger PANIC MODE on all servers? This locks the server immediately.','PANIC MODE triggered! Server locked.')">🚨 Trigger Panic Mode</button>
+              <button class="abtn abtn-orange" style="justify-content:center" onclick="quickAction('lock','🔒 Lock all channels?','All channels locked.')">🔒 Lock All Channels</button>
+              <button class="abtn abtn-teal" style="justify-content:center" onclick="quickAction('unlock','🔓 Unlock all channels?','All channels unlocked.')">🔓 Unlock All Channels</button>
+              <button class="abtn abtn-primary" style="justify-content:center" onclick="quickAction('backup','💾 Create a data backup now?','Data backup created.')">💾 Create Data Backup</button>
+              <button class="abtn abtn-ghost" style="justify-content:center" onclick="quickAction('restart','🔄 Restart the bot?','Bot restart queued.')">🔄 Restart Bot</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon ci-t">📋</div>
+            <div class="card-title">Live Activity Log</div>
+          </div>
+          <div class="card-body">
+            <div class="log-console" id="activity-log">
+              <div><span class="l-time">[00:00:00]</span> <span class="l-ok">✓</span> Admin panel loaded</div>
+              <div><span class="l-time">[00:00:00]</span> <span class="l-info">ℹ</span> Waiting for bot connection...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:0">
+        <div class="card-header">
+          <div class="card-icon ci-g">🖥️</div>
+          <div class="card-title">Server Overview</div>
+          <div class="card-desc">Connect bot to populate live data</div>
+        </div>
+        <div class="card-body">
+          <table class="data-table">
+            <thead><tr><th>Server Name</th><th>Members</th><th>Open Tickets</th><th>Security</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Your Server</td><td>—</td><td>—</td><td><span class="pill pill-teal">Active</span></td><td><span class="pill pill-teal">Online</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BOT STATUS ── -->
+    <div class="page" id="page-bot-status">
+      <div class="page-header">
+        <div class="page-title">Bot Status</div>
+        <div class="page-desc">System health and operational status.</div>
+      </div>
+      <div class="col-3">
+        <div class="card"><div class="card-header"><div class="card-icon ci-t">💚</div><div class="card-title">API</div></div><div class="card-body"><div style="font-size:1.2rem;color:var(--teal);font-weight:700">● Operational</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">Discord API connected</div></div></div>
+        <div class="card"><div class="card-header"><div class="card-icon ci-b">🗄️</div><div class="card-title">Database</div></div><div class="card-body"><div style="font-size:1.2rem;color:var(--teal);font-weight:700">● Connected</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">MongoDB / Local JSON</div></div></div>
+        <div class="card"><div class="card-header"><div class="card-icon ci-p">⏱️</div><div class="card-title">Uptime</div></div><div class="card-body"><div style="font-size:1.2rem;color:#fff;font-weight:700" id="uptime-display">—</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">Since last restart</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-icon ci-b">🔌</div><div class="card-title">Loaded Cogs</div></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px">
+            <!-- Cog status pills -->
+            <script>
+              const cogs = ['moderation','staff','tickets','logging','leveling','autoroles','welcome','nuke_prevention','security','protection','blacklist','tags','giveaways','applications','utility','loa','roles','community','help'];
+              document.addEventListener('DOMContentLoaded', () => {
+                const c = document.currentScript.closest('.card-body');
+                const grid = c.querySelector('div');
+                cogs.forEach(cog => {
+                  grid.innerHTML += `<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.12);border-radius:8px;font-size:.75rem"><span style="color:var(--teal)">✓</span><span style="color:var(--text)">cogs.${cog}</span></div>`;
+                });
+              });
+            </script>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MODERATION ── -->
+    <div class="page" id="page-moderation">
+      <div class="page-header">
+        <div class="page-title">Moderation Control</div>
+        <div class="page-desc">Execute moderation commands across servers.</div>
+      </div>
+      <div class="col-2">
+
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-r">⚒️</div><div class="card-title">Ban / Kick / Mute</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="mod-action"><option value="ban">🔨 Ban</option><option value="kick">👢 Kick</option><option value="mute">🔇 Mute</option><option value="tempban">⏳ Temp Ban</option><option value="softban">🧹 Soft Ban</option><option value="warn">⚠️ Warn</option><option value="unmute">🔊 Unmute</option><option value="unban">🔓 Unban</option></select></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="mod-user" placeholder="123456789012345678"></div><div class="form-group"><label class="form-label">Duration (temp actions)</label><input class="form-input" id="mod-dur" placeholder="e.g. 1h / 7d"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><textarea class="form-textarea" id="mod-reason" placeholder="Reason for this action..." style="min-height:60px"></textarea></div></div>
+            <div class="btn-row"><button class="abtn abtn-red" onclick="execCommand('mod')">Execute Action</button><button class="abtn abtn-ghost" onclick="clearForm('mod')">Clear</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-o">🧹</div><div class="card-title">Purge Messages</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Purge Type</label><select class="form-select" id="purge-type"><option>!purge — Delete N messages</option><option>!purgebots — Delete bot messages</option><option>!purgeuser — Delete from specific user</option><option>!purgelinks — Delete messages with links</option><option>!purgeimages — Delete image messages</option><option>!purgecontains — Delete containing keyword</option></select></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">Amount</label><input class="form-input" id="purge-amt" placeholder="e.g. 50" type="number" min="1" max="500"></div><div class="form-group"><label class="form-label">User ID (if applicable)</label><input class="form-input" id="purge-user" placeholder="Optional"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Channel ID</label><input class="form-input" id="purge-chan" placeholder="Leave blank for current"></div></div>
+            <div class="btn-row"><button class="abtn abtn-red" onclick="execCommand('purge')">Run Purge</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-p">🔒</div><div class="card-title">Channel Control</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="chan-action"><option>!lock — Lock channel</option><option>!unlock — Unlock channel</option><option>!lockdown — Lock entire server</option><option>!slowmode — Set slowmode</option><option>!hide — Hide channel</option><option>!unhide — Unhide channel</option></select></div><div class="form-group"><label class="form-label">Slowmode (seconds)</label><input class="form-input" id="chan-slow" placeholder="0 = off"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="chan-reason" placeholder="Optional reason"></div></div>
+            <div class="btn-row"><button class="abtn abtn-orange" onclick="execCommand('channel')">Execute</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">🔍</div><div class="card-title">Infraction Lookup</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">User ID or @mention</label><input class="form-input" id="inf-user" placeholder="123456789012345678"></div></div>
+            <div class="btn-row"><button class="abtn abtn-primary" onclick="execCommand('infractions')">Look Up Infractions</button><button class="abtn abtn-ghost" onclick="execCommand('clearinf')">Clear Infractions</button></div>
+            <div class="divider-line"></div>
+            <div class="log-console" id="inf-result" style="height:120px"><div style="color:var(--muted2)">Results will appear here...</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── TICKETS ── -->
+    <div class="page" id="page-tickets">
+      <div class="page-header">
+        <div class="page-title">Ticket Management</div>
+        <div class="page-desc">Manage the ticket system, panel, and blacklists.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-p">🎫</div><div class="card-title">Send Ticket Panel</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Channel ID</label><input class="form-input" id="tp-chan" placeholder="Channel to post panel in"></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-primary" onclick="execCommand('tpanel')">📤 Post Ticket Panel</button>
+            </div>
+            <div class="divider-line"></div>
+            <div style="font-size:.75rem;color:var(--muted)">Equivalent to running <code style="color:var(--blue)">!ticket panel</code> in that channel.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-r">🚫</div><div class="card-title">Ticket Blacklist</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="tbl-user" placeholder="User to blacklist"></div><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="tbl-action"><option value="add">Add to Blacklist</option><option value="remove">Remove from Blacklist</option></select></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="tbl-reason" placeholder="Reason for blacklist"></div></div>
+            <div class="btn-row"><button class="abtn abtn-red" onclick="execCommand('tblacklist')">Apply</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">📊</div><div class="card-title">Ticket Stats & List</div></div>
+          <div class="card-body">
+            <div class="btn-row">
+              <button class="abtn abtn-primary" onclick="execCommand('tstats')">📊 View Stats</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('tlist')">📋 List Open Tickets</button>
+            </div>
+            <div class="divider-line"></div>
+            <div class="log-console" id="ticket-result" style="height:140px"><div style="color:var(--muted2)">Results will appear here...</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-o">🎫</div><div class="card-title">Manage Ticket Channel</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Ticket Channel ID</label><input class="form-input" id="tch-id" placeholder="The ticket channel ID"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">User to Add/Remove</label><input class="form-input" id="tch-user" placeholder="User ID or @mention"></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-teal" onclick="execCommand('tadd')">➕ Add User</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('tremove')">➖ Remove User</button>
+              <button class="abtn abtn-red" onclick="execCommand('tclose')">🔒 Force Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECURITY ── -->
+    <div class="page" id="page-security">
+      <div class="page-header">
+        <div class="page-title">Security Engine</div>
+        <div class="page-desc">Anti-nuke, panic mode, quarantine and role protection.</div>
+      </div>
+
+      <div class="card" style="border-color:rgba(247,84,84,.2)">
+        <div class="card-header"><div class="card-icon ci-r">🚨</div><div class="card-title">Emergency Controls</div><span class="tag tag-danger">Danger Zone</span></div>
+        <div class="card-body">
+          <div class="btn-row">
+            <button class="abtn abtn-red" onclick="quickAction('panic','🚨 PANIC MODE: This will lock the entire server immediately. Continue?','🚨 PANIC MODE triggered. Server locked.')">🚨 Panic Mode</button>
+            <button class="abtn abtn-red" onclick="quickAction('lockdown','🔒 Lock down entire server?','🔒 Server lockdown activated.')">🔒 Full Lockdown</button>
+            <button class="abtn abtn-teal" onclick="quickAction('unlock','🔓 Lift lockdown and unlock all channels?','✅ Lockdown lifted.')">🔓 Lift Lockdown</button>
+          </div>
+          <div style="margin-top:12px;padding:10px 14px;background:rgba(247,84,84,.05);border:1px solid rgba(247,84,84,.15);border-radius:8px;font-size:.75rem;color:var(--muted)">⚠ Emergency controls execute immediately on your bot. Use with caution.</div>
+        </div>
+      </div>
+
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-r">🔐</div><div class="card-title">Quarantine User</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="quar-user" placeholder="User to quarantine"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="quar-reason" placeholder="Reason"></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-red" onclick="execCommand('quarantine')">🔐 Quarantine</button>
+              <button class="abtn abtn-teal" onclick="execCommand('unquarantine')">✅ Release</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">📸</div><div class="card-title">Role Backup & Restore</div></div>
+          <div class="card-body">
+            <div class="btn-row">
+              <button class="abtn abtn-primary" onclick="execCommand('rolebackup')">📸 Create Role Backup</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('rolerestore')">🔄 Restore Roles</button>
+            </div>
+            <div class="divider-line"></div>
+            <div style="font-size:.75rem;color:var(--muted)">Snapshots all role permissions for emergency restore.</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-t">✅</div><div class="card-title">Anti-Nuke Whitelist</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="wl-user" placeholder="Trusted admin ID"></div><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="wl-action"><option value="add">Add to Whitelist</option><option value="remove">Remove from Whitelist</option></select></div></div>
+            <div class="btn-row"><button class="abtn abtn-teal" onclick="execCommand('whitelist')">Apply Whitelist</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-p">⚙️</div><div class="card-title">Anti-Nuke Thresholds</div></div>
+          <div class="card-body">
+            <div class="form-row tri">
+              <div class="form-group"><label class="form-label">Max Bans</label><input class="form-input" placeholder="5" type="number"></div>
+              <div class="form-group"><label class="form-label">Max Kicks</label><input class="form-input" placeholder="5" type="number"></div>
+              <div class="form-group"><label class="form-label">Interval (s)</label><input class="form-input" placeholder="10" type="number"></div>
+            </div>
+            <div class="form-row tri">
+              <div class="form-group"><label class="form-label">Ch. Deletes</label><input class="form-input" placeholder="3" type="number"></div>
+              <div class="form-group"><label class="form-label">Role Deletes</label><input class="form-input" placeholder="3" type="number"></div>
+              <div class="form-group"><label class="form-label">Action</label><select class="form-select"><option>ban</option><option>kick</option><option>timeout</option></select></div>
+            </div>
+            <div class="btn-row"><button class="abtn abtn-primary" onclick="execCommand('antinuke-config')">Save Thresholds</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEVELING ── -->
+    <div class="page" id="page-leveling">
+      <div class="page-header">
+        <div class="page-title">Leveling & XP</div>
+        <div class="page-desc">Manage XP, ranks, and the leaderboard.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-g">✏️</div><div class="card-title">Set / Add XP</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="xp-action"><option value="set">Set XP to exact value</option><option value="add">Add XP</option><option value="remove">Remove XP</option><option value="reset">Reset XP to 0</option></select></div><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="xp-user" placeholder="User ID"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Amount</label><input class="form-input" id="xp-amt" placeholder="e.g. 5000" type="number"></div></div>
+            <div class="btn-row"><button class="abtn abtn-gold" onclick="execCommand('xp')">Apply XP Change</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">🏆</div><div class="card-title">View Rank & Leaderboard</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">User ID (for !rank)</label><input class="form-input" id="rank-user" placeholder="Leave blank for leaderboard"></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-primary" onclick="execCommand('rank')">📊 Check Rank</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('leaderboard')">🏆 Leaderboard</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-t">⚙️</div><div class="card-title">XP Settings</div></div>
+          <div class="card-body">
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">XP Leveling Enabled</div><div class="toggle-desc">Give XP on messages</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="form-row" style="margin-top:14px">
+              <div class="form-group"><label class="form-label">Min XP per msg</label><input class="form-input" value="15" type="number"></div>
+              <div class="form-group"><label class="form-label">Max XP per msg</label><input class="form-input" value="25" type="number"></div>
+            </div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">XP Cooldown (seconds)</label><input class="form-input" value="60" type="number"></div></div>
+            <div class="btn-row"><button class="abtn abtn-primary" onclick="execCommand('xp-settings')">Save XP Settings</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STAFF ── -->
+    <div class="page" id="page-staff">
+      <div class="page-header">
+        <div class="page-title">Staff System</div>
+        <div class="page-desc">Manage staff tiers, promotions, and activity.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">⬆️</div><div class="card-title">Promote / Demote</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="staff-action"><option value="promote">Promote</option><option value="demote">Demote</option><option value="resign">Resign</option><option value="fire">Fire</option></select></div><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="staff-user" placeholder="User ID"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="staff-reason" placeholder="Promotion / demotion reason"></div></div>
+            <div class="btn-row"><button class="abtn abtn-primary" onclick="execCommand('staff-manage')">Execute</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-o">⚠️</div><div class="card-title">Staff Warnings</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="sw-user" placeholder="Staff member to warn"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><textarea class="form-textarea" id="sw-reason" placeholder="Warning reason..." style="min-height:60px"></textarea></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-gold" onclick="execCommand('staffwarn')">⚠ Issue Warning</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('staffwarns')">📋 View Warnings</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-t">🏖️</div><div class="card-title">LOA Management</div></div>
+          <div class="card-body">
+            <div class="form-row"><div class="form-group"><label class="form-label">Action</label><select class="form-select" id="loa-action"><option>Approve LOA</option><option>Deny LOA</option><option>End LOA</option><option>View Active LOAs</option></select></div><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="loa-user" placeholder="Staff member ID"></div></div>
+            <div class="btn-row"><button class="abtn abtn-teal" onclick="execCommand('loa')">Apply LOA Action</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">📈</div><div class="card-title">Activity Tracking</div></div>
+          <div class="card-body">
+            <div class="btn-row">
+              <button class="abtn abtn-primary" onclick="execCommand('activity-wave')">📈 Check Activity Wave</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('activity-reset')">🔄 Reset Activity</button>
+            </div>
+            <div class="divider-line"></div>
+            <div style="font-size:.75rem;color:var(--muted)">Runs <code style="color:var(--blue)">!activity wave</code> — shows inactive staff members.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ANNOUNCEMENTS ── -->
+    <div class="page" id="page-announcements">
+      <div class="page-header">
+        <div class="page-title">Announcements</div>
+        <div class="page-desc">Send embeds, DMs, and server-wide announcements.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">📢</div><div class="card-title">Send Announcement</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Channel ID</label><input class="form-input" id="ann-chan" placeholder="Channel to send to"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Title</label><input class="form-input" id="ann-title" placeholder="Announcement title"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="ann-msg" placeholder="Full announcement message..."></textarea></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">Embed Color</label><input class="form-input" id="ann-color" type="color" value="#4f8ef7" style="padding:4px;height:40px"></div><div class="form-group"><label class="form-label">Ping</label><select class="form-select" id="ann-ping"><option>No ping</option><option>@everyone</option><option>@here</option><option>Custom role</option></select></div></div>
+            <div class="btn-row"><button class="abtn abtn-primary" onclick="execCommand('announce')">📢 Send Announcement</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-p">📩</div><div class="card-title">Mass DM</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Target</label><select class="form-select" id="dm-target"><option>All members</option><option>Specific role</option><option>Single user</option></select></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Role ID / User ID</label><input class="form-input" id="dm-id" placeholder="Leave blank for all members"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Message</label><textarea class="form-textarea" id="dm-msg" placeholder="DM message content..."></textarea></div></div>
+            <div style="margin-bottom:12px;padding:10px 14px;background:rgba(245,197,24,.05);border:1px solid rgba(245,197,24,.15);border-radius:8px;font-size:.73rem;color:var(--gold)">⚠ Mass DMs may be rate-limited by Discord. Use sparingly.</div>
+            <div class="btn-row"><button class="abtn abtn-gold" onclick="execCommand('massdm')">📩 Send DM</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GIVEAWAYS ── -->
+    <div class="page" id="page-giveaways">
+      <div class="page-header">
+        <div class="page-title">Giveaways</div>
+        <div class="page-desc">Create, manage and reroll giveaways.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-g">🎉</div><div class="card-title">Start Giveaway</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Channel ID</label><input class="form-input" id="gw-chan" placeholder="Channel for giveaway"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Prize</label><input class="form-input" id="gw-prize" placeholder="e.g. Discord Nitro"></div></div>
+            <div class="form-row"><div class="form-group"><label class="form-label">Duration</label><input class="form-input" id="gw-dur" placeholder="e.g. 1h / 24h / 7d"></div><div class="form-group"><label class="form-label">Winners</label><input class="form-input" id="gw-win" placeholder="1" type="number" value="1"></div></div>
+            <div class="btn-row"><button class="abtn abtn-gold" onclick="execCommand('gw-start')">🎉 Start Giveaway</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-p">🔁</div><div class="card-title">End / Reroll Giveaway</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Giveaway Message ID</label><input class="form-input" id="gw-msg-id" placeholder="Message ID of giveaway"></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-red" onclick="execCommand('gw-end')">🔴 End Early</button>
+              <button class="abtn abtn-teal" onclick="execCommand('gw-reroll')">🔁 Reroll</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('gw-list')">📋 List Active</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AUTOROLES ── -->
+    <div class="page" id="page-autoroles">
+      <div class="page-header">
+        <div class="page-title">Auto Roles</div>
+        <div class="page-desc">Manage roles automatically assigned on join.</div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="card-header"><div class="card-icon ci-p">🎭</div><div class="card-title">Autorole Settings</div></div>
+        <div class="card-body">
+          <div class="form-row single"><div class="form-group"><label class="form-label">Role ID to Add/Remove</label><input class="form-input" id="ar-role" placeholder="Role ID"></div></div>
+          <div class="btn-row">
+            <button class="abtn abtn-teal" onclick="execCommand('ar-add')">➕ Add Autorole</button>
+            <button class="abtn abtn-red" onclick="execCommand('ar-remove')">➖ Remove Autorole</button>
+            <button class="abtn abtn-ghost" onclick="execCommand('ar-list')">📋 List Autoroles</button>
+          </div>
+          <div class="divider-line"></div>
+          <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Autoroles Enabled</div><div class="toggle-desc">Assign roles when members join</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TAGS ── -->
+    <div class="page" id="page-tags">
+      <div class="page-header">
+        <div class="page-title">Tags</div>
+        <div class="page-desc">Create, edit, and delete bot response tags.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-t">🏷️</div><div class="card-title">Create / Edit Tag</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Tag Name</label><input class="form-input" id="tag-name" placeholder="e.g. rules"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Tag Content</label><textarea class="form-textarea" id="tag-content" placeholder="Tag response content..."></textarea></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-teal" onclick="execCommand('tag-create')">✅ Create Tag</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('tag-edit')">✏️ Edit Tag</button>
+              <button class="abtn abtn-red" onclick="execCommand('tag-delete')">🗑️ Delete Tag</button>
+              <button class="abtn abtn-primary" onclick="execCommand('tag-list')">📋 List Tags</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BLACKLIST ── -->
+    <div class="page" id="page-blacklist">
+      <div class="page-header">
+        <div class="page-title">Server Blacklist</div>
+        <div class="page-desc">Manage globally blacklisted users and words.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-r">🚫</div><div class="card-title">User Blacklist</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">User ID</label><input class="form-input" id="bl-user" placeholder="User to blacklist"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="bl-reason" placeholder="Blacklist reason"></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-red" onclick="execCommand('bl-add')">🚫 Blacklist User</button>
+              <button class="abtn abtn-teal" onclick="execCommand('bl-remove')">✅ Remove from BL</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('bl-list')">📋 View Blacklist</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-o">🔤</div><div class="card-title">Banned Words</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Words (comma separated)</label><textarea class="form-textarea" id="bw-words" placeholder="word1, word2, word3..." style="min-height:60px"></textarea></div></div>
+            <div class="btn-row">
+              <button class="abtn abtn-red" onclick="execCommand('bw-add')">➕ Add Words</button>
+              <button class="abtn abtn-ghost" onclick="execCommand('bw-remove')">➖ Remove Word</button>
+              <button class="abtn abtn-primary" onclick="execCommand('bw-list')">📋 List Words</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title">Bot Settings</div>
+        <div class="page-desc">Configure core bot settings and features.</div>
+      </div>
+      <div class="col-2">
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-b">⚙️</div><div class="card-title">General Config</div></div>
+          <div class="card-body">
+            <div class="form-row single"><div class="form-group"><label class="form-label">Command Prefix</label><input class="form-input" placeholder="!" maxlength="5"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Log Channel ID</label><input class="form-input" placeholder="Channel for bot logs"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Mod Role ID</label><input class="form-input" placeholder="Moderator role ID"></div></div>
+            <div class="form-row single"><div class="form-group"><label class="form-label">Admin Role ID</label><input class="form-input" placeholder="Admin role ID"></div></div>
+            <div class="btn-row"><button class="abtn abtn-primary" onclick="execCommand('save-settings')">💾 Save Settings</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-t">🔔</div><div class="card-title">Feature Toggles</div></div>
+          <div class="card-body">
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Anti-Nuke Protection</div><div class="toggle-desc">Detect & stop server attacks</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Anti-Link Filter</div><div class="toggle-desc">Block Discord invite links</div></div><label class="toggle"><input type="checkbox"><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Banned Word Filter</div><div class="toggle-desc">Auto-delete banned words</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Anti-Ping Protection</div><div class="toggle-desc">Block non-mentionable role pings</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">XP Leveling</div><div class="toggle-desc">Grant XP for messages</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+            <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Welcome Messages</div><div class="toggle-desc">Greet new members</div></div><label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-icon ci-r">⚠️</div><div class="card-title">Danger Zone</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="abtn abtn-red" onclick="quickAction('wipe-tickets','⚠ WIPE all ticket data? This is irreversible.','Ticket data wiped.')">🗑️ Wipe All Ticket Data</button>
+              <button class="abtn abtn-red" onclick="quickAction('wipe-xp','⚠ RESET all XP/leveling data? This is irreversible.','XP data reset.')">🗑️ Reset All XP Data</button>
+              <button class="abtn abtn-red" onclick="quickAction('wipe-infractions','⚠ CLEAR all infractions? This is irreversible.','Infractions cleared.')">🗑️ Clear All Infractions</button>
+              <button class="abtn abtn-ghost" onclick="quickAction('restart','🔄 Restart the bot process?','Bot restart queued.')">🔄 Restart Bot</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LOGS ── -->
+    <div class="page" id="page-logs">
+      <div class="page-header">
+        <div class="page-title">Command Logs</div>
+        <div class="page-desc">Recent commands executed through this admin panel.</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-icon ci-b">📋</div><div class="card-title">Admin Action Log</div><button class="abtn abtn-ghost" style="margin-left:auto;padding:5px 12px;font-size:.75rem" onclick="clearLogs()">Clear Logs</button></div>
+        <div class="card-body">
+          <div class="log-console" id="main-log" style="height:400px">
+            <div><span class="l-time">[startup]</span> <span class="l-ok">✓</span> Admin panel initialised</div>
+            <div><span class="l-time">[startup]</span> <span class="l-info">ℹ</span> All actions taken here are recorded</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMMANDS ── -->
+    <div class="page" id="page-commands">
+      <div class="page-header">
+        <div class="page-title">All Bot Commands</div>
+        <div class="page-desc">Complete reference for every Zerian command.</div>
+      </div>
+      <div id="all-commands-grid" class="cmd-grid"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /admin-layout -->
+
+<div id="toast-container"></div>
+
+<script>
+// ── Auth ─────────────────────────────────────────────────────────────────────
+const PASSWORD = 'zerianadmin22';
+
+function doLogin(){
+  const val = document.getElementById('pw-input').value;
+  if(val === PASSWORD){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-layout').classList.add('active');
+    logAction('info','Admin logged in');
+    startUptime();
+    initCommandsPage();
+  } else {
+    const err = document.getElementById('login-err');
+    err.classList.add('show');
+    document.getElementById('pw-input').value='';
+    setTimeout(()=>err.classList.remove('show'), 3000);
+  }
+}
+document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function doLogout(){
+  if(confirm('Log out of admin panel?')){
+    document.getElementById('admin-layout').classList.remove('active');
+    document.getElementById('login-screen').style.display='flex';
+    document.getElementById('pw-input').value='';
+  }
+}
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+const pageTitles={
+  dashboard:'Dashboard','bot-status':'Bot Status',
+  moderation:'Moderation',tickets:'Tickets',security:'Security',
+  leveling:'Leveling & XP',staff:'Staff System',
+  announcements:'Announcements',giveaways:'Giveaways',
+  autoroles:'Auto Roles',tags:'Tags',blacklist:'Blacklist',
+  settings:'Bot Settings',logs:'Command Logs',commands:'All Commands'
+};
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.remove('active'));
+  const p = document.getElementById('page-'+id);
+  if(p) p.classList.add('active');
+  document.querySelectorAll('.sidebar-nav a').forEach(a=>{
+    if(a.getAttribute('onclick')&&a.getAttribute('onclick').includes(`'${id}'`)){
+      a.classList.add('active');
+    }
+  });
+  document.getElementById('topbar-title').textContent = pageTitles[id]||id;
+  document.getElementById('topbar-crumb').textContent = pageTitles[id]||id;
+}
+
+// ── Uptime counter ────────────────────────────────────────────────────────────
+let uptimeStart = Date.now();
+function startUptime(){
+  setInterval(()=>{
+    const s = Math.floor((Date.now()-uptimeStart)/1000);
+    const h = Math.floor(s/3600).toString().padStart(2,'0');
+    const m = Math.floor((s%3600)/60).toString().padStart(2,'0');
+    const sec = (s%60).toString().padStart(2,'0');
+    const el = document.getElementById('uptime-display');
+    if(el) el.textContent = `${h}:${m}:${sec}`;
+  }, 1000);
+}
+
+// ── Logging ──────────────────────────────────────────────────────────────────
+const actionLog = [];
+function logAction(type, msg){
+  const now = new Date().toLocaleTimeString('en-GB',{hour12:false});
+  const entry = {time:now, type, msg};
+  actionLog.push(entry);
+  const cls = {ok:'l-ok',info:'l-info',warn:'l-warn',err:'l-err',cmd:'l-cmd'}[type]||'l-info';
+  const icon = {ok:'✓',info:'ℹ',warn:'⚠',err:'✕',cmd:'$'}[type]||'ℹ';
+  const html = `<div><span class="l-time">[${now}]</span> <span class="${cls}">${icon}</span> ${msg}</div>`;
+  ['main-log','activity-log'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.insertAdjacentHTML('beforeend',html);el.scrollTop=el.scrollHeight;}
+  });
+}
+function clearLogs(){
+  ['main-log','activity-log'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.innerHTML='<div style="color:var(--muted2)">Logs cleared.</div>';
+  });
+}
+
+// ── Toast notifications ───────────────────────────────────────────────────────
+function toast(msg, type='info'){
+  const t = document.createElement('div');
+  t.className=`toast ${type}`;
+  const icons={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
+  t.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(20px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300)},3500);
+}
+
+// ── Quick action dialogs ──────────────────────────────────────────────────────
+function quickAction(action, confirmMsg, successMsg){
+  if(confirm(confirmMsg)){
+    toast(`${successMsg} (connect bot to execute for real)`, 'success');
+    logAction('cmd', `Admin executed: ${action}`);
+  }
+}
+
+// ── Generic command execution ─────────────────────────────────────────────────
+function execCommand(type){
+  const commands = {
+    'mod':        ()=> { const a=val('mod-action'),u=val('mod-user'),r=val('mod-reason'); return u ? `!${a} ${u} ${r}`.trim() : null; },
+    'purge':      ()=> { const amt=val('purge-amt'); return amt ? `!purge ${amt}` : null; },
+    'channel':    ()=> `channel action executed`,
+    'infractions':()=> { const u=val('inf-user'); if(!u)return null; fillResult('inf-result',`Fetching infractions for ${u}...`); return `!infractions ${u}`; },
+    'clearinf':   ()=> { const u=val('inf-user'); return u?`!clearinf ${u}`:null; },
+    'tpanel':     ()=> { const c=val('tp-chan'); return c?`!ticket panel (in ${c})`:null; },
+    'tblacklist': ()=> { const a=val('tbl-action'),u=val('tbl-user'),r=val('tbl-reason'); return u?`!ticket ${a==='Add to Blacklist'?'blacklist':'unblacklist'} ${u} ${r}`.trim():null; },
+    'tstats':     ()=> { fillResult('ticket-result','Fetching ticket stats...'); return '!tstats'; },
+    'tlist':      ()=> { fillResult('ticket-result','Fetching open tickets...'); return '!tlist'; },
+    'tadd':       ()=> `!tadd ${val('tch-user')}`,
+    'tremove':    ()=> `!tremove ${val('tch-user')}`,
+    'tclose':     ()=> `!tclose`,
+    'quarantine': ()=> { const u=val('quar-user'),r=val('quar-reason'); return u?`!security quarantine ${u} ${r}`.trim():null; },
+    'unquarantine':()=>{ const u=val('quar-user'); return u?`!security unquarantine ${u}`:null; },
+    'rolebackup': ()=>`!security rolebackup`,
+    'rolerestore':()=>`!security rolerestore`,
+    'whitelist':  ()=> { const a=val('wl-action'),u=val('wl-user'); return u?`!antinuke whitelist ${a==='Add to Whitelist'?'add':'remove'} ${u}`:null; },
+    'antinuke-config':()=>`antinuke config saved`,
+    'xp':         ()=> { const a=val('xp-action'),u=val('xp-user'),amt=val('xp-amt'); const map={set:'setxp',add:'addxp',remove:'removexp',reset:'resetxp'}; return u?`!${map[a]||a} ${u} ${amt}`.trim():null; },
+    'xp-settings':()=>`xp settings saved`,
+    'rank':       ()=>`!rank ${val('rank-user')}`,
+    'leaderboard':()=>`!leaderboard`,
+    'staff-manage':()=>{ const a=val('staff-action'),u=val('staff-user'),r=val('staff-reason'); return u?`!${a} ${u} ${r}`.trim():null; },
+    'staffwarn':  ()=>{ const u=val('sw-user'),r=val('sw-reason'); return u?`!staffwarn ${u} ${r}`.trim():null; },
+    'staffwarns': ()=>{ const u=val('sw-user'); return u?`!staffwarns ${u}`:null; },
+    'loa':        ()=>{ const a=val('loa-action'),u=val('loa-user'); return `loa ${a} ${u}`.trim(); },
+    'activity-wave':()=>`!activity wave`,
+    'activity-reset':()=>`!activity reset`,
+    'announce':   ()=>{ const c=val('ann-chan'),t=val('ann-title'),m=val('ann-msg'); return c&&m?`!embed announce (in ${c}) "${t}" "${m}"`:null; },
+    'massdm':     ()=>{ const m=val('dm-msg'); return m?`!massdm "${m}"`:null; },
+    'gw-start':   ()=>{ const c=val('gw-chan'),p=val('gw-prize'),d=val('gw-dur'),w=val('gw-win'); return c&&p&&d?`!giveaway start ${c} ${d} ${w}w ${p}`:null; },
+    'gw-end':     ()=>{ const id=val('gw-msg-id'); return id?`!giveaway end ${id}`:null; },
+    'gw-reroll':  ()=>{ const id=val('gw-msg-id'); return id?`!giveaway reroll ${id}`:null; },
+    'gw-list':    ()=>`!giveaway list`,
+    'ar-add':     ()=>{ const r=val('ar-role'); return r?`!autorole add ${r}`:null; },
+    'ar-remove':  ()=>{ const r=val('ar-role'); return r?`!autorole remove ${r}`:null; },
+    'ar-list':    ()=>`!autorole list`,
+    'tag-create': ()=>{ const n=val('tag-name'),c=val('tag-content'); return n&&c?`!tag create ${n} ${c}`:null; },
+    'tag-edit':   ()=>{ const n=val('tag-name'),c=val('tag-content'); return n?`!tag edit ${n} ${c}`:null; },
+    'tag-delete': ()=>{ const n=val('tag-name'); return n?`!tag delete ${n}`:null; },
+    'tag-list':   ()=>`!tag list`,
+    'bl-add':     ()=>{ const u=val('bl-user'),r=val('bl-reason'); return u?`!blacklist add ${u} ${r}`.trim():null; },
+    'bl-remove':  ()=>{ const u=val('bl-user'); return u?`!blacklist remove ${u}`:null; },
+    'bl-list':    ()=>`!blacklist list`,
+    'bw-add':     ()=>{ const w=val('bw-words'); return w?`!bannedwords add ${w}`:null; },
+    'bw-remove':  ()=>{ const w=val('bw-words'); return w?`!bannedwords remove ${w}`:null; },
+    'bw-list':    ()=>`!bannedwords list`,
+    'save-settings':()=>`settings saved`,
+    'wipe-tickets':()=>`wipe tickets confirmed`,
+    'wipe-xp':    ()=>`wipe xp confirmed`,
+    'wipe-infractions':()=>`clear infractions confirmed`,
+    'restart':    ()=>`restart queued`,
+  };
+  const fn = commands[type];
+  if(!fn){ toast('Unknown command: '+type,'error'); return; }
+  const cmd = fn();
+  if(!cmd){ toast('Please fill in the required fields.','warning'); return; }
+  toast(`Queued: ${cmd}`, 'success');
+  logAction('cmd', `Executed command: ${cmd}`);
+}
+
+function val(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+function clearForm(prefix){ document.querySelectorAll(`[id^="${prefix}-"]`).forEach(el=>{if(el.tagName==='INPUT'||el.tagName==='TEXTAREA')el.value=''}); }
+function fillResult(id, msg){ const el=document.getElementById(id); if(el)el.innerHTML=`<div style="color:var(--muted)">${msg}</div>`; }
+
+// ── All commands page ─────────────────────────────────────────────────────────
+function initCommandsPage(){
+  const ALL_COMMANDS = [
+    {icon:'🔨',name:'!ban',desc:'Ban a user from the server with optional reason',tier:'free'},
+    {icon:'👢',name:'!kick',desc:'Kick a user from the server',tier:'free'},
+    {icon:'🔇',name:'!mute',desc:'Mute (timeout) a user for a duration',tier:'free'},
+    {icon:'⏳',name:'!tempban',desc:'Temporarily ban a user for a set duration',tier:'free'},
+    {icon:'🧹',name:'!softban',desc:'Kick user and delete their last 7 days of messages',tier:'free'},
+    {icon:'🔊',name:'!unmute',desc:'Remove timeout/mute from a user',tier:'free'},
+    {icon:'🔓',name:'!unban',desc:'Unban a user by ID',tier:'free'},
+    {icon:'⚠️',name:'!warn',desc:'Issue a warning to a user',tier:'free'},
+    {icon:'📋',name:'!infractions',desc:'View infraction history for a user',tier:'free'},
+    {icon:'🧹',name:'!purge',desc:'Delete N messages from the current channel',tier:'free'},
+    {icon:'🤖',name:'!purgebots',desc:'Delete bot messages from the channel',tier:'free'},
+    {icon:'👤',name:'!purgeuser',desc:'Delete messages from a specific user',tier:'free'},
+    {icon:'🔗',name:'!purgelinks',desc:'Delete messages containing links',tier:'free'},
+    {icon:'🖼️',name:'!purgeimages',desc:'Delete messages with images/attachments',tier:'free'},
+    {icon:'🔒',name:'!lock',desc:'Lock the current channel',tier:'free'},
+    {icon:'🔓',name:'!unlock',desc:'Unlock the current channel',tier:'free'},
+    {icon:'🔒',name:'!lockdown',desc:'Lock all channels in the server',tier:'free'},
+    {icon:'⏱️',name:'!slowmode',desc:'Set slowmode on a channel (0 = off)',tier:'free'},
+    {icon:'✏️',name:'!nick',desc:'Change a user\'s nickname',tier:'free'},
+    {icon:'🎫',name:'!ticket panel',desc:'Post the full ticket support panel',tier:'free'},
+    {icon:'🎫',name:'!tpanel',desc:'Shortcut to post ticket panel',tier:'free'},
+    {icon:'🎫',name:'!tclose',desc:'Close the current ticket channel',tier:'free'},
+    {icon:'🙋',name:'!tclaim',desc:'Claim the current ticket as a staff member',tier:'free'},
+    {icon:'➕',name:'!tadd',desc:'Add a user to the current ticket',tier:'free'},
+    {icon:'➖',name:'!tremove',desc:'Remove a user from the current ticket',tier:'free'},
+    {icon:'📋',name:'!tlist',desc:'List all open tickets',tier:'basic'},
+    {icon:'📊',name:'!tstats',desc:'View ticket statistics by category',tier:'basic'},
+    {icon:'🔓',name:'!ticket reopen',desc:'Reopen a closed ticket channel',tier:'basic'},
+    {icon:'🛡️',name:'!security setup',desc:'Set up the security engine',tier:'basic'},
+    {icon:'🚨',name:'!security panic',desc:'Trigger panic mode — lock server instantly',tier:'basic'},
+    {icon:'🔐',name:'!security quarantine',desc:'Strip all roles + timeout a user instantly',tier:'basic'},
+    {icon:'📸',name:'!security rolebackup',desc:'Create a snapshot of all role permissions',tier:'basic'},
+    {icon:'🔄',name:'!security rolerestore',desc:'Restore role permissions from snapshot',tier:'basic'},
+    {icon:'✅',name:'!antinuke whitelist',desc:'Add/remove trusted admins from whitelist',tier:'basic'},
+    {icon:'🔗',name:'!antilink',desc:'Toggle anti-link filter on/off',tier:'basic'},
+    {icon:'📣',name:'!antiping',desc:'Toggle anti-ping protection on/off',tier:'basic'},
+    {icon:'🔤',name:'!bannedwords',desc:'Add, remove, or list banned words',tier:'basic'},
+    {icon:'👋',name:'!welcome',desc:'Configure welcome messages',tier:'free'},
+    {icon:'🎭',name:'!autorole',desc:'Add/remove/list autoroles assigned on join',tier:'basic'},
+    {icon:'⚙️',name:'!setup',desc:'Run bot setup wizard — creates staff hierarchy',tier:'basic'},
+    {icon:'⬆️',name:'!promote',desc:'Promote a staff member up one tier',tier:'basic'},
+    {icon:'⬇️',name:'!demote',desc:'Demote a staff member down one tier',tier:'basic'},
+    {icon:'🚪',name:'!resign',desc:'Resign from your staff position',tier:'basic'},
+    {icon:'🔥',name:'!fire',desc:'Remove a staff member entirely',tier:'basic'},
+    {icon:'🏖️',name:'!loa request',desc:'Request a leave of absence',tier:'basic'},
+    {icon:'✅',name:'!loa approve',desc:'Approve a staff LOA request',tier:'basic'},
+    {icon:'❌',name:'!loa deny',desc:'Deny a staff LOA request',tier:'basic'},
+    {icon:'📈',name:'!activity wave',desc:'Run inactivity check on all staff',tier:'basic'},
+    {icon:'⭐',name:'!rank',desc:'View your or another user\'s XP rank card',tier:'basic'},
+    {icon:'🏆',name:'!leaderboard',desc:'View top 10 XP leaderboard',tier:'basic'},
+    {icon:'✏️',name:'!setxp',desc:'Set a user\'s XP to an exact value',tier:'basic'},
+    {icon:'➕',name:'!addxp',desc:'Add XP to a user',tier:'basic'},
+    {icon:'🔄',name:'!resetxp',desc:'Reset a user\'s XP to 0',tier:'basic'},
+    {icon:'🎉',name:'!giveaway start',desc:'Start a button-entry giveaway',tier:'basic'},
+    {icon:'🔴',name:'!giveaway end',desc:'End a giveaway early and pick winner',tier:'basic'},
+    {icon:'🔁',name:'!giveaway reroll',desc:'Reroll a giveaway winner',tier:'basic'},
+    {icon:'📋',name:'!giveaway list',desc:'List all active giveaways',tier:'basic'},
+    {icon:'📋',name:'!app panel',desc:'Deploy a modal application panel',tier:'basic'},
+    {icon:'📋',name:'!app list',desc:'List submitted applications',tier:'basic'},
+    {icon:'📋',name:'!app responses',desc:'View responses for a specific application',tier:'basic'},
+    {icon:'🏷️',name:'!tag create',desc:'Create a new bot response tag',tier:'basic'},
+    {icon:'🏷️',name:'!tag edit',desc:'Edit an existing tag',tier:'basic'},
+    {icon:'🗑️',name:'!tag delete',desc:'Delete a tag',tier:'basic'},
+    {icon:'📋',name:'!tag list',desc:'List all available tags',tier:'basic'},
+    {icon:'🚫',name:'!blacklist add',desc:'Add a user to the server blacklist',tier:'basic'},
+    {icon:'✅',name:'!blacklist remove',desc:'Remove a user from the blacklist',tier:'basic'},
+    {icon:'📋',name:'!dash',desc:'Show full server dashboard embed',tier:'basic'},
+    {icon:'⏰',name:'!reminder set',desc:'Set a personal reminder',tier:'free'},
+    {icon:'📌',name:'!sticky set',desc:'Set a sticky message in a channel',tier:'basic'},
+    {icon:'📊',name:'!serverstats',desc:'Set up server stats voice channels',tier:'free'},
+    {icon:'📩',name:'!invites',desc:'Check invite count for a user',tier:'basic'},
+    {icon:'👑',name:'!allow',desc:'Grant Bot Developer (admin) role — Zerian only',tier:'admin'},
+    {icon:'🌐',name:'!network add',desc:'Link a server to your server network',tier:'premium'},
+    {icon:'🌐',name:'!globalban',desc:'Globally ban a user across all network servers',tier:'premium'},
+  ];
+
+  const tierLabels={free:'Free',basic:'Basic',admin:'Admin Only',premium:'Premium'};
+  const tierClass={free:'tier-free',basic:'tier-basic',admin:'tier-admin',premium:'tier-basic'};
+
+  const grid = document.getElementById('all-commands-grid');
+  if(!grid)return;
+  grid.innerHTML = ALL_COMMANDS.map(c=>`
+    <div class="cmd-card">
+      <div class="cmd-card-head">
+        <span class="cmd-card-icon">${c.icon}</span>
+        <span class="cmd-card-name">${c.name}</span>
+        <span class="cmd-card-tier ${tierClass[c.tier]}">${tierLabels[c.tier]}</span>
+      </div>
+      <div class="cmd-card-desc">${c.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ── Cog pills (bot-status page) ───────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  const cogs=['moderation','staff','tickets','logging','leveling','autoroles','welcome','nuke_prevention','security','protection','blacklist','tags','giveaways','applications','utility','loa','roles','community','help'];
+  const grid = document.querySelector('#page-bot-status .card-body div');
+  if(grid) cogs.forEach(c=>{
+    grid.insertAdjacentHTML('beforeend',`<div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(0,212,170,.05);border:1px solid rgba(0,212,170,.12);border-radius:8px;font-size:.75rem"><span style="color:var(--teal)">✓</span><span style="color:var(--text)">cogs.${c}</span></div>`);
+  });
+});
+</script>
+</body>
+</html>
